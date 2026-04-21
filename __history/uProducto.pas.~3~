@@ -1,0 +1,19 @@
+unit uProducto;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+type
+  TProducto = class
+  private
+
+  public
+  end;
+
+
+
+
+implementation
+
+end.

@@ -1,0 +1,41 @@
+unit uCliente;
+
+interface
+
+type
+  TCliente = class
+  private
+    FId: Integer;
+    FNombre: string;
+    FTelefono: string;
+    FEmail: string;
+    FEspecieId: Integer;
+    FActivo: Boolean;
+
+  public
+    constructor Create; overload;
+    constructor Create(AId: Integer; ANombre, ATelefono, AEmail: string; AEspecieId: Integer); overload;
+
+    property Id: Integer read FId write FId;
+    property Nombre: string read FNombre write FNombre;
+    property Telefono: string read FTelefono write FTelefono;
+    property Email: string read FEmail write FEmail;
+    property EspecieId: Integer read FEspecieId write FEspecieId;
+  end;
+
+implementation
+
+constructor TCliente.Create;
+begin
+end;
+
+constructor TCliente.Create(AId: Integer; ANombre, ATelefono, AEmail: string; AEspecieId: Integer);
+begin
+  FId := AId;
+  FNombre := ANombre;
+  FTelefono := ATelefono;
+  FEmail := AEmail;
+  FEspecieId := AEspecieId;
+end;
+
+end.

@@ -1,0 +1,124 @@
+unit frmAgregarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls,gClientes,uCliente,uDB;
+
+type
+  TFormAgregarCliente = class(TForm)
+    lNombreCliente: TLabel;
+    lTelefono: TLabel;
+    lEmail: TLabel;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+    txtEmailCliente: TEdit;
+    txtTelefonoCliente: TEdit;
+    txtNombreCliente: TEdit;
+    bEnviarCliente: TButton;
+    bModificar: TButton;
+    bEliminar: TButton;
+    procedure bEnviarClienteClick(Sender: TObject);
+    procedure bModificarClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormAgregarCliente: TFormAgregarCliente;
+
+implementation
+
+{$R *.dfm}
+procedure TFormAgregarCliente.bEnviarClienteClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+  ClienteService: TClienteService;
+  DB: TDB;
+begin
+  NuevoCliente := TCliente.Create;
+  DB := TDB.Create; // Asegúrate que esto crea correctamente la conexión
+  ClienteService := TClienteService.Create(DB);
+
+  try
+    // Asignar datos desde los edits
+    NuevoCliente.Nombre    := Trim(txtNombreCliente.Text);
+    NuevoCliente.Telefono  := Trim(txtTelefonoCliente.Text);
+    NuevoCliente.Email     := Trim(txtEmailCliente.Text);
+    NuevoCliente.EspecieId := StrToIntDef(txtEspecieId.Text, 0);
+
+    // Validación básica
+    if NuevoCliente.Nombre = '' then
+    begin
+      ShowMessage('El nombre es obligatorio');
+      Exit;
+    end;
+
+    // Guardar cliente
+    try
+      if ClienteService.InsertarCliente(NuevoCliente) then
+      begin
+        ShowMessage('Cliente agregado correctamente');
+        Close;
+      end
+      else
+        ShowMessage('No se pudo agregar el cliente');
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    NuevoCliente.Free;
+    ClienteService.Free;
+    DB.Free;
+  end;
+end;
+procedure TFormAgregarCliente.bModificarClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+  ClienteService: TClienteService;
+  DB: TDB;
+begin
+  // Validación de campos obligatorios
+  if Trim(txtIdCliente.Text) = '' then
+  begin
+    ShowMessage('El ID del cliente es obligatorio.');
+    txtIdCliente.SetFocus;
+    Exit;
+  end;
+
+  NuevoCliente   := TCliente.Create;
+  DB             := TDB.Create;
+  ClienteService := TClienteService.Create(DB);
+  try
+    try
+      // Cargar datos del formulario en el objeto cliente
+      NuevoCliente.Id        := StrToInt(txtIdCliente.Text);
+      NuevoCliente.Nombre    := Trim(txtNombreCliente.Text);
+      NuevoCliente.Telefono  := Trim(txtTelefonoCliente.Text);
+      NuevoCliente.Email     := Trim(txtEmailCliente.Text);
+      NuevoCliente.EspecieId := StrToInt(txtEspecieId.Text);
+      NuevoCliente.Activo    := Integer(cbActivo.Checked);
+
+      if ClienteService.ModificarCliente(NuevoCliente) then
+        ShowMessage('Cliente modificado correctamente.')
+      else
+        ShowMessage('No se encontró el cliente con el ID indicado.');
+
+    except
+      on E: EConvertError do
+        ShowMessage('Error de formato: verifique que el ID y la especie sean números válidos.');
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+  finally
+    NuevoCliente.Free;
+    ClienteService.Free;
+    DB.Free;
+  end;
+
+end.

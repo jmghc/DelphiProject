@@ -1,0 +1,41 @@
+unit uProducto;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+
+type
+  TProducto = class
+  private
+    FId:Integer;
+    FNombre:string;
+    FDescripcion:string;
+    FCategoriaID:Integer;
+    FEspecieId:Integer;
+    FPrecio:Double;
+    FStock:Integer;
+    FStockMinimo:Integer;
+    FActivo:Integer;
+    FFechaRegistro:TDateTime;
+
+  public
+    constructor Create(AId:Integer;ANombre,ADescripcion:string;ACategoriaId,AEspecieId:Integer;APrecio:Double;AStock,AStockMinimo,AActivo:Integer;AFechaRegistro:TDateTime);
+  end;
+
+implementation
+constructor TProducto.Create(AId: Integer; ANombre: string; ADescripcion: string; ACategoriaId: Integer; AEspecieId: Integer; APrecio: Double; AStock: Integer; AStockMinimo: Integer; AActivo: Integer; AFechaRegistro: TDateTime);
+begin
+    FId := AId;
+    FNombre := ANombre;
+    FDescripcion := ADescripcion;
+    FCategoriaID := ACategoriaID;
+    FEspecieId := AEspecieId;
+    FPrecio:= APrecio;
+    FStock := AStock;
+    FStockMinimo := AStockMinimo;
+    FActivo := AActivo;
+    FFechaRegistro:= AFechaRegistro;
+end;
+
+end.

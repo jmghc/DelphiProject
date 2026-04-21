@@ -1,0 +1,80 @@
+unit frmModificarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls,uCliente,gClientes,uDB;
+
+type
+  TFormModificarCliente = class(TForm)
+    lIdCliente: TLabel;
+    lNombreCliente: TLabel;
+    txtIdCliente: TEdit;
+    txtNombreCliente: TEdit;
+    lTelefonoCliente: TLabel;
+    txtTelefonoCliente: TEdit;
+    lEmail: TLabel;
+    txtEmailCliente: TEdit;
+    bModificarCliente: TButton;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+    procedure bModificarClienteClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormModificarCliente: TFormModificarCliente;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormModificarCliente.bModificarClienteClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+  ClienteService: TClienteService;
+  DB: TDB;
+begin
+  NuevoCliente := TCliente.Create;
+  DB := TDB.Create;
+  ClienteService := TClienteService.Create(DB);
+
+  try
+    // Asignar datos desde los edits
+    NuevoCliente.Nombre    := Trim(txtNombreCliente.Text);
+    NuevoCliente.Telefono  := Trim(txtTelefonoCliente.Text);
+    NuevoCliente.Email     := Trim(txtEmailCliente.Text);
+    NuevoCliente.EspecieId := StrToIntDef(txtEspecieId.Text, 0);
+
+    // Validación básica
+    if NuevoCliente.Nombre = '' then
+    begin
+      ShowMessage('El nombre es obligatorio');
+      Exit;
+    end;
+
+    // Guardar cliente
+    try
+      if ClienteService.InsertarCliente(NuevoCliente) then
+      begin
+        ShowMessage('Cliente agregado correctamente');
+        Close;
+      end
+      else
+        ShowMessage('No se pudo agregar el cliente');
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    NuevoCliente.Free;
+    ClienteService.Free;
+    DB.Free;
+  end;
+
+end;

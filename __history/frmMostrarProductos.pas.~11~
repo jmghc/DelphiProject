@@ -1,0 +1,102 @@
+unit frmMostrarProductos;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Grids, Vcl.StdCtrls,uDB,uProducto,gProductos,FireDAC.Comp.Client;
+
+type
+  TFormMostrarProductos = class(TForm)
+    gridProductos: TStringGrid;
+    txtBuscarProducto: TEdit;
+    bBuscarProducto: TButton;
+    bMostrarTodosProductos: TButton;
+    cmbFiltroProductos: TComboBox;
+    procedure FormCreate(Sender: TObject);
+  private
+    procedure CargarProductos(ASQL:String);
+  public
+    { Public declarations }
+  end;
+
+var
+  FormMostrarProductos: TFormMostrarProductos;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormMostrarProductos.FormCreate(Sender: TObject);
+begin
+//
+  cmbFiltroProductos.Items.Clear;
+  cmbFiltroProductos.Items.Add('Nombre');
+  cmbFiltroProductos.Items.Add('Categoria');
+  cmbFiltroProductos.Items.Add('Especie');
+  cmbFiltroProductos.ItemIndex := 0;
+
+  CargarProductos('');
+end;
+
+
+procedure TFormMostrarProductos.CargarProductos(ASQL: String);
+var
+  DB: TDB;
+  Query: TFDQuery;
+  i: Integer;
+begin
+  DB := TDB.Create;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := DB.GetConnection;
+    Query.SQL.Text :=  ASQL;
+    Query.Open;
+
+    gridProductos.RowCount := 2;
+    gridProductos.ColCount := 7;
+    gridProductos.FixedRows := 1;
+    gridProductos.Cells[0, 0] := 'ID';
+    gridProductos.Cells[1, 0] := 'Nombre';
+    gridProductos.Cells[2, 0] := 'Teléfono';
+    gridProductos.Cells[3, 0] := 'Email';
+    gridProductos.Cells[4, 0] := 'Especie ID';
+    gridProductos.Cells[5, 0] := 'Activo';
+    gridProductos.Cells[6, 0] := 'Fecha Registro';
+
+    gridProductos.ColWidths[0] := 40;
+    gridProductos.ColWidths[1] := 150;
+    gridProductos.ColWidths[2] := 100;
+    gridProductos.ColWidths[3] := 180;
+    gridProductos.ColWidths[4] := 80;
+    gridProductos.ColWidths[5] := 60;
+    gridProductos.ColWidths[6] := 150;
+
+    i := 1;
+    while not Query.Eof do
+    begin
+      gridProductos.RowCount := i + 1;
+      gridProductos.Cells[0, i] := Query.FieldByName('id').AsString;
+      gridProductos.Cells[1, i] := Query.FieldByName('nombre').AsString;
+      gridProductos.Cells[2, i] := Query.FieldByName('telefono').AsString;
+      gridProductos.Cells[3, i] := Query.FieldByName('email').AsString;
+      gridProductos.Cells[4, i] := Query.FieldByName('especie_id').AsString;
+      if Query.FieldByName('activo').AsInteger = 1 then
+        gridProductos.Cells[5, i] := 'Sí'
+      else
+        gridProductos.Cells[5, i] := 'No';
+      gridProductos.Cells[6, i] := Query.FieldByName('fecha_registro').AsString;
+      Query.Next;
+      Inc(i);
+    end;
+
+    if i = 1 then
+      ShowMessage('No hay productos registrados.');
+
+  finally
+    Query.Free;
+    DB.Free;
+  end;
+end;
+
+end.

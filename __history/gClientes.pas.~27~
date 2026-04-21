@@ -1,0 +1,103 @@
+﻿unit gClientes;
+interface
+uses
+uUsuario,uCliente, uDB, FireDAC.Comp.Client, System.SysUtils;
+type
+TClienteService = class
+  private
+    FDB: TDB;
+  public
+    constructor Create(ADB: TDB);
+    function InsertarCliente(ACliente:TCliente):Boolean;
+    function ModificarCliente(ACliente:TCliente):Boolean;
+    //function EliminarCliente(IdCliente:Integer):Boolean;
+
+  end;
+
+implementation
+
+constructor TClienteService.Create(ADB: TDB);
+begin
+  FDB := ADB;
+end;
+
+//Funcion para insertar a un nuevo cliente
+function TClienteService.InsertarCliente(ACliente: TCliente): Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := FDB.GetConnection;
+    Query.SQL.Text :=
+      'INSERT INTO clientes (nombre, telefono, email, especie_id,activo,fecha_registro) ' +
+      'VALUES (:n, :t, :e, :ei,:a,:f)';
+
+    Query.ParamByName('n').AsString   := ACliente.Nombre;
+    Query.ParamByName('t').AsString   := ACliente.Telefono;
+    Query.ParamByName('e').AsString   := ACliente.Email;
+    Query.ParamByName('ei').AsInteger := ACliente.EspecieId;
+    Query.ParamByName('a').AsInteger  := ACliente.Activo;
+    Query.ParamByName('f').AsDateTime := Now;
+
+
+
+    Query.ExecSQL;
+
+    Result := True;
+
+  finally
+    Query.Free;
+  end;
+end;
+
+
+function TClienteService.ModificarCliente(ACliente: TCliente): Boolean;
+var
+  Query: TFDQuery;
+  sSQL: string;
+begin
+  Result := False;
+  Query  := TFDQuery.Create(nil);
+  try
+    Query.Connection := FDB.GetConnection;
+
+    // Construir SQL dinámico según si viene especie o no
+    if ACliente.EspecieId = -1 then
+      sSQL :=
+        'UPDATE clientes SET ' +
+        '  nombre   = :n, ' +
+        '  telefono = :t, ' +
+        '  email    = :e, ' +
+        '  activo   = :a ' +
+        'WHERE id = :id'
+    else
+      sSQL :=
+        'UPDATE clientes SET ' +
+        '  nombre     = :n, ' +
+        '  telefono   = :t, ' +
+        '  email      = :e, ' +
+        '  especie_id = :ei, ' +
+        '  activo     = :a ' +
+        'WHERE id = :id';
+
+    Query.SQL.Text := sSQL;
+    Query.ParamByName('n').AsString   := ACliente.Nombre;
+    Query.ParamByName('t').AsString   := ACliente.Telefono;
+    Query.ParamByName('e').AsString   := ACliente.Email;
+    Query.ParamByName('a').AsInteger  := ACliente.Activo;
+    Query.ParamByName('id').AsInteger := ACliente.Id;
+
+    // Solo añadir el parámetro si existe en el SQL
+    if ACliente.EspecieId <> -1 then
+      Query.ParamByName('ei').AsInteger := ACliente.EspecieId;
+
+    Query.ExecSQL;
+    Result := Query.RowsAffected > 0;
+  finally
+    Query.Free;
+  end;
+end;
+end.

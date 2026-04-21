@@ -1,0 +1,67 @@
+unit frmAgregarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls,gClientes,uCliente;
+
+type
+  TFormAgregarCliente = class(TForm)
+    lNombreCliente: TLabel;
+    lTelefono: TLabel;
+    lEmail: TLabel;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+    txtEmailCliente: TEdit;
+    txtTelefonoCliente: TEdit;
+    txtNombreCliente: TEdit;
+    bEnviarCliente: TButton;
+    procedure bEnviarClienteClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormAgregarCliente: TFormAgregarCliente;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormAgregarCliente.bEnviarClienteClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+begin
+
+  // Armar el objeto usuario
+  NuevoCliente          := TCliente.Create;
+  try
+    NuevoCliente.Nombre   := Trim(txtNombre.Text);
+    NuevoUsuario.Username := Trim(txtUsuario.Text);
+    NuevoUsuario.Password := Trim(txtContrasena.Text);
+    NuevoUsuario.Rol      := ruCajero; // rol por defecto
+    NuevoUsuario.Activo   := True;
+
+    // Llamar al servicio para registrar
+    try
+      if FUsuarioService.Registrar(NuevoUsuario) then
+      begin
+        ShowMessage('Usuario registrado correctamente.');
+        LimpiarCampos;
+        Form1.Show;   // volver al login
+        Close;
+      end
+      else
+        lblError.Caption := 'No se pudo registrar el usuario.';
+    except
+      on E: Exception do
+        lblError.Caption := 'Error: ' + E.Message;
+    end;
+  finally
+    NuevoUsuario.Free;
+  end;
+
+end.

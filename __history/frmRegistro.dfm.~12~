@@ -1,0 +1,153 @@
+object Form2: TForm2
+  Left = 0
+  Top = 0
+  Caption = 'Form2'
+  ClientHeight = 754
+  ClientWidth = 1106
+  Color = clForestgreen
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  OnClick = bEnviarRegistroClick
+  OnCreate = FormCreate
+  TextHeight = 15
+  object pTituloRegistro: TPanel
+    Left = -10
+    Top = 88
+    Width = 1115
+    Height = 665
+    Color = clYellowgreen
+    ParentBackground = False
+    TabOrder = 0
+    OnClick = bEnviarRegistroClick
+    object lNombre: TLabel
+      Left = 24
+      Top = 128
+      Width = 98
+      Height = 15
+      Caption = 'Nombre completo'
+    end
+    object lUsuario: TLabel
+      Left = 24
+      Top = 200
+      Width = 40
+      Height = 15
+      Caption = 'Usuario'
+    end
+    object lContrasena: TLabel
+      Left = 24
+      Top = 288
+      Width = 60
+      Height = 15
+      Caption = 'Contrase'#241'a'
+    end
+    object lRepetirContrasena: TLabel
+      Left = 24
+      Top = 336
+      Width = 106
+      Height = 15
+      Caption = 'Repite la contrase'#241'a'
+    end
+    object lblError: TLabel
+      Left = 40
+      Top = 392
+      Width = 3
+      Height = 15
+    end
+    object txtNombre: TEdit
+      Left = 343
+      Top = 125
+      Width = 705
+      Height = 23
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 0
+    end
+    object txtUsuario: TEdit
+      Left = 343
+      Top = 197
+      Width = 705
+      Height = 23
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 1
+    end
+    object txtContrasena: TEdit
+      Left = 343
+      Top = 278
+      Width = 705
+      Height = 23
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 2
+    end
+    object txtContrasenaDos: TEdit
+      Left = 343
+      Top = 333
+      Width = 705
+      Height = 23
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 3
+    end
+    object bEnviarRegistro: TButton
+      Left = 1016
+      Top = 632
+      Width = 75
+      Height = 25
+      Caption = 'Enviar'
+      TabOrder = 4
+      OnClick = bEnviarRegistroClick
+    end
+  end
+  object pRegistro: TPanel
+    Left = 0
+    Top = 0
+    Width = 1105
+    Height = 82
+    TabOrder = 1
+    object lTituloRegistro: TLabel
+      Left = 0
+      Top = 0
+      Width = 1105
+      Height = 82
+      Alignment = taCenter
+      Caption = 'Registro'
+      Color = clYellowgreen
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -32
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentColor = False
+      ParentFont = False
+      Layout = tlCenter
+    end
+    object bVolverInicio: TButton
+      Left = 1024
+      Top = 16
+      Width = 75
+      Height = 25
+      Caption = 'Volver'
+      TabOrder = 0
+    end
+  end
+end

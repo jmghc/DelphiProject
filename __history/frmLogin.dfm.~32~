@@ -1,0 +1,96 @@
+object Form1: TForm1
+  Left = 0
+  Top = 0
+  Caption = 'Form1'
+  ClientHeight = 633
+  ClientWidth = 1109
+  Color = clForestgreen
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  OnCreate = FormCreate
+  TextHeight = 15
+  object pLogin: TPanel
+    Left = 280
+    Top = 48
+    Width = 529
+    Height = 489
+    Color = clYellowgreen
+    ParentBackground = False
+    TabOrder = 0
+    object lLogin: TLabel
+      Left = 0
+      Top = 0
+      Width = 79
+      Height = 45
+      Alignment = taCenter
+      Caption = 'Login'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -32
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object lUsuario: TLabel
+      Left = 40
+      Top = 104
+      Width = 163
+      Height = 25
+      Caption = 'Nombre de usuario'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -19
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object lContrasena: TLabel
+      Left = 40
+      Top = 208
+      Width = 96
+      Height = 25
+      Caption = 'Contrase'#241'a'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -19
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object txtNombreUsuario: TEdit
+      Left = 40
+      Top = 135
+      Width = 449
+      Height = 23
+      TabOrder = 0
+    end
+    object eContrasena: TEdit
+      Left = 40
+      Top = 264
+      Width = 449
+      Height = 23
+      TabOrder = 1
+    end
+    object bEntrar: TButton
+      Left = 200
+      Top = 368
+      Width = 131
+      Height = 40
+      Caption = 'Entrar'
+      TabOrder = 2
+      OnClick = bEntrarClick
+    end
+    object bRegistro: TButton
+      Left = 432
+      Top = 432
+      Width = 75
+      Height = 40
+      Caption = 'Registrarse'
+      TabOrder = 3
+      OnClick = bRegistroClick
+    end
+  end
+end

@@ -1,0 +1,61 @@
+﻿unit DB;
+
+interface
+
+uses
+  System.SysUtils,
+  FireDAC.Comp.Client,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.DApt,
+  FireDAC.Phys,
+  FireDAC.Phys.SQLite,        // ← driver SQLite
+  FireDAC.Phys.SQLiteDef,     // ← definiciones SQLite
+  FireDAC.UI.Intf,
+  FireDAC.VCLUI.Wait,         // ← necesario para evitar errores visuales
+  FireDAC.Stan.Pool,          // ← manejo de conexión
+  Vcl.Dialogs;
+
+type
+  TDB = class
+  private
+    FConnection: TFDConnection;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function GetConnection: TFDConnection;
+  end;
+
+implementation
+
+constructor TDB.Create;
+begin
+  FConnection := TFDConnection.Create(nil);
+  FConnection.Params.DriverID             := 'SQLite';
+  FConnection.Params.Values['Database']   := 'tienda_mascotas.db';
+  FConnection.Params.Values['LockingMode']:= 'Normal';
+  FConnection.Params.Values['Encrypt']    := 'No';
+  FConnection.LoginPrompt := False;
+  try
+    ShowMessage('BD en uso: ' + FConnection.Params.Values['Database']);
+    FConnection.Connected := True;
+  except
+    on E: Exception do
+      raise Exception.Create('Error de conexión: ' + E.Message);
+  end;
+end;
+
+destructor TDB.Destroy;
+begin
+  if FConnection.Connected then
+    FConnection.Connected := False;
+  FConnection.Free;
+  inherited;
+end;
+
+function TDB.GetConnection: TFDConnection;
+begin
+  Result := FConnection;
+end;
+
+end.

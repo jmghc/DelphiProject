@@ -1,0 +1,35 @@
+unit frmModificarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls;
+
+type
+  TFormModificarCliente = class(TForm)
+    lIdCliente: TLabel;
+    lNombreCliente: TLabel;
+    txtIdCliente: TEdit;
+    txtNombreCliente: TEdit;
+    lTelefonoCliente: TLabel;
+    txtTelefonoCliente: TEdit;
+    lEmail: TLabel;
+    txtEmailCliente: TEdit;
+    bModificarCliente: TButton;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormModificarCliente: TFormModificarCliente;
+
+implementation
+
+{$R *.dfm}
+
+end.

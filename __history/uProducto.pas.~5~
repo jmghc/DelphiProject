@@ -1,0 +1,31 @@
+unit uProducto;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+
+type
+  TProducto = class
+  private
+    FId:Integer;
+    FNombre:string;
+    FDescripcion:string;
+    FCategoriaID:string;
+    FEspecieId:string;
+    FPrecio:Double;
+    FStock:Integer;
+    FStockMinimo:Integer;
+    FActivo:Integer;
+    FFechaRegistro:TDateTime;
+
+  public
+    constructor Create(AId:Integer;FNombre,FDescripcion:string;);
+  end;
+
+
+
+
+implementation
+
+end.

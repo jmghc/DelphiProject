@@ -1,0 +1,245 @@
+﻿unit frmGestionarProductos;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages,
+  System.SysUtils, System.Variants, System.Classes,
+  System.UITypes,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.StdCtrls,
+  gProductos,
+  uProducto,
+  uDB,
+  FireDAC.Comp.Client;
+
+type
+  TFormGestionarProductos = class(TForm)
+    lNombreProducto: TLabel;
+    lDescripcionProducto: TLabel;
+    lPrecio: TLabel;
+    txtNombreProducto: TEdit;
+    txtDescripcionProducto: TEdit;
+    txtPrecioProducto: TEdit;
+    lStock: TLabel;
+    txtStockProducto: TEdit;
+    bInsertarProducto: TButton;
+    bModificarProducto: TButton;
+    bEliminar: TButton;
+    lTituloGestionarProductos: TLabel;
+    lStockMinimo: TLabel;
+    txtStockMinimo: TEdit;
+    lCategoriaProducto: TLabel;
+    cmbCategoriaProducto: TComboBox;
+    lEspecie: TLabel;
+    cmbEspecie: TComboBox;
+
+    procedure FormCreate(Sender: TObject);
+    procedure bInsertarProductoClick(Sender: TObject);
+    procedure bModificarProductoClick(Sender: TObject);
+    procedure bEliminarClick(Sender: TObject);
+
+  private
+    procedure CargarCategorias;
+    procedure CargarEspecies;
+
+  public
+  end;
+
+var
+  FormGestionarProductos: TFormGestionarProductos;
+
+implementation
+
+{$R *.dfm}
+
+
+//Procedimiento para cargar las categorias en el combobox
+procedure TFormGestionarProductos.CargarCategorias;
+var
+  DB: TDB;
+  Q: TFDQuery;
+begin
+  DB := TDB.Create;
+  try
+    Q := DB.EjecutarConsulta('SELECT id, nombre FROM categorias');
+    try
+      cmbCategoriaProducto.Items.Clear;
+
+      while not Q.Eof do
+      begin
+        cmbCategoriaProducto.Items.AddObject(
+          Q.FieldByName('nombre').AsString,
+          TObject(Q.FieldByName('id').AsInteger)
+        );
+        Q.Next;
+      end;
+
+    finally
+      Q.Free;
+    end;
+
+  finally
+    DB.Free;
+  end;
+end;
+
+//Procedimiento para cargar las especies en el combobox
+procedure TFormGestionarProductos.CargarEspecies;
+var
+  DB: TDB;
+  Q: TFDQuery;
+begin
+  DB := TDB.Create;
+  try
+    Q := DB.EjecutarConsulta('SELECT id, nombre FROM especies');
+    try
+      cmbEspecie.Items.Clear;
+
+      while not Q.Eof do
+      begin
+        cmbEspecie.Items.AddObject(
+          Q.FieldByName('nombre').AsString,
+          TObject(Q.FieldByName('id').AsInteger)
+        );
+        Q.Next;
+      end;
+
+    finally
+      Q.Free;
+    end;
+
+  finally
+    DB.Free;
+  end;
+end;
+
+//Procedimiento para cargar los combobox
+procedure TFormGestionarProductos.FormCreate(Sender: TObject);
+begin
+  CargarCategorias;
+  CargarEspecies;
+end;
+
+//Procemiento para insertar un nuevo producto
+procedure TFormGestionarProductos.bInsertarProductoClick(Sender: TObject);
+var
+  Producto: TProducto;
+  Service: TProductoService;
+  DB: TDB;
+  CategoriaID, EspecieID: Integer;
+begin
+  if Trim(txtNombreProducto.Text) = '' then Exit;
+  if StrToFloatDef(txtPrecioProducto.Text, 0) <= 0 then Exit;
+  if cmbCategoriaProducto.ItemIndex < 0 then Exit;
+  if cmbEspecie.ItemIndex < 0 then Exit;
+
+  CategoriaID := Integer(cmbCategoriaProducto.Items.Objects[cmbCategoriaProducto.ItemIndex]);
+  EspecieID := Integer(cmbEspecie.Items.Objects[cmbEspecie.ItemIndex]);
+
+  Producto := TProducto.Create(
+    0,
+    txtNombreProducto.Text,
+    txtDescripcionProducto.Text,
+    CategoriaID,
+    EspecieID,
+    StrToFloatDef(txtPrecioProducto.Text, 0),
+    StrToIntDef(txtStockProducto.Text, 0),
+    StrToIntDef(txtStockMinimo.Text, 0),
+    1,
+    Now
+  );
+
+  DB := TDB.Create;
+  Service := TProductoService.Create(DB);
+  try
+    if Service.Insertar(
+      Producto.Nombre,
+      Producto.Descripcion,
+      Producto.CategoriaId,
+      Producto.EspecieId,
+      Producto.Precio,
+      Producto.Stock,
+      Producto.StockMinimo
+    ) then
+      ShowMessage('Producto insertado correctamente.')
+    else
+      ShowMessage('Error al insertar.');
+  finally
+    Producto.Free;
+    Service.Free;
+    DB.Free;
+  end;
+end;
+
+//Procedimiento para modificar un producto
+procedure TFormGestionarProductos.bModificarProductoClick(Sender: TObject);
+var
+  DB: TDB;
+  Service: TProductoService;
+  sId: string;
+  nId: Integer;
+  CategoriaID, EspecieID: Integer;
+begin
+  // 1. Pedir ID
+  if not InputQuery('Modificar producto', 'ID del producto:', sId) then Exit;
+  if not TryStrToInt(sId, nId) then
+  begin
+    ShowMessage('ID inválido.');
+    Exit;
+  end;
+
+  // 2. Obtener IDs
+  CategoriaID := Integer(cmbCategoriaProducto.Items.Objects[cmbCategoriaProducto.ItemIndex]);
+  EspecieID := Integer(cmbEspecie.Items.Objects[cmbEspecie.ItemIndex]);
+
+  // 3. Actualizar directamente
+  DB := TDB.Create;
+  Service := TProductoService.Create(DB);
+  try
+    if Service.Modificar(
+      nId,
+      txtNombreProducto.Text,
+      txtDescripcionProducto.Text,
+      CategoriaID,
+      EspecieID,
+      StrToFloatDef(txtPrecioProducto.Text, 0),
+      StrToIntDef(txtStockProducto.Text, 0),
+      StrToIntDef(txtStockMinimo.Text, 0)
+    ) then
+      ShowMessage('Producto modificado correctamente.')
+    else
+      ShowMessage('No se pudo modificar (ID no existe).');
+  finally
+    Service.Free;
+    DB.Free;
+  end;
+end;
+
+//Procedimient para eliminar un producto
+procedure TFormGestionarProductos.bEliminarClick(Sender: TObject);
+var
+  DB: TDB;
+  Service: TProductoService;
+  sId: string;
+  nId: Integer;
+begin
+  if not InputQuery('Eliminar producto', 'ID:', sId) then Exit;
+  if not TryStrToInt(sId, nId) then Exit;
+
+  if MessageDlg('¿Eliminar producto?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+
+  DB := TDB.Create;
+  Service := TProductoService.Create(DB);
+  try
+    if Service.Eliminar(nId) then
+      ShowMessage('Eliminado correctamente.')
+    else
+      ShowMessage('No encontrado.');
+  finally
+    Service.Free;
+    DB.Free;
+  end;
+end;
+
+end.

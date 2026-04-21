@@ -1,0 +1,16 @@
+constructor TDB.Create;
+begin
+  FConnection := TFDConnection.Create(nil);
+
+  FConnection.Params.DriverID := 'SQLite';
+  FConnection.Params.Values['Database'] := 'tienda_mascotas.db';
+
+  FConnection.LoginPrompt := False;
+
+  try
+    FConnection.Connected := True;
+  except
+    on E: Exception do
+      raise Exception.Create('Error de conexión: ' + E.Message);
+  end;
+end;

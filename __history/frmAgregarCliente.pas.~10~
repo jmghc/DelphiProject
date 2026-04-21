@@ -1,0 +1,42 @@
+unit frmAgregarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls,gClientes,uCliente;
+
+type
+  TFormAgregarCliente = class(TForm)
+    lNombreCliente: TLabel;
+    lTelefono: TLabel;
+    lEmail: TLabel;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+    txtEmailCliente: TEdit;
+    txtTelefonoCliente: TEdit;
+    txtNombreCliente: TEdit;
+    bEnviarCliente: TButton;
+    procedure bEnviarClienteClick(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormAgregarCliente: TFormAgregarCliente;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormAgregarCliente.bEnviarClienteClick(Sender: TObject);
+var NuevoCliente : TCliente;
+begin
+
+
+
+end;
+
+end.

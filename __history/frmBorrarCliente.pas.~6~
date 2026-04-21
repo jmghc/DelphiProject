@@ -1,0 +1,28 @@
+unit frmBorrarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls;
+
+type
+  TFormBorrarCliente = class(TForm)
+    lIdClienteBorrar: TLabel;
+    txtIdClienteBorrar: TEdit;
+    cbSeguro: TCheckBox;
+    bBorrarCliente: TButton;
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  FormBorrarCliente: TFormBorrarCliente;
+
+implementation
+
+{$R *.dfm}
+
+end.

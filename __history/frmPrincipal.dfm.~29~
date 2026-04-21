@@ -1,0 +1,83 @@
+object Form3: TForm3
+  Caption = 'Tienda Mascotas'
+  ClientHeight = 633
+  ClientWidth = 1120
+  Color = clWhite
+  Font.Name = 'Segoe UI'
+
+  object panelIzquierdo: TPanel
+    Align = alLeft
+    Width = 220
+    Color = 1193242
+    BevelOuter = bvNone
+
+    object lTitulo: TLabel
+      Left = 20
+      Top = 30
+      Caption = 'Tienda Mascotas'
+      Font.Color = clWhite
+      Font.Height = -16
+      Font.Style = [fsBold]
+    end
+  end
+
+  object panelTop: TPanel
+    Align = alTop
+    Height = 60
+    Color = clWhite
+    BevelOuter = bvNone
+
+    object lBienvenida: TLabel
+      Left = 20
+      Top = 20
+      Caption = 'Panel principal'
+      Font.Height = -16
+      Font.Style = [fsBold]
+      Font.Color = 1193242
+    end
+  end
+
+  object panelPrincipal: TPanel
+    Align = alClient
+    BevelOuter = bvNone
+    Color = clWhite
+  end
+
+  object MainMenu1: TMainMenu
+    object ClientesMenu: TMenuItem
+      Caption = 'Clientes'
+      object GestionarCliente: TMenuItem
+        Caption = 'Gestionar clientes'
+        OnClick = GestionarClienteClick
+      end
+      object Consultardatos: TMenuItem
+        Caption = 'Consultar datos'
+        OnClick = ConsultardatosClick
+      end
+    end
+
+    object PedidosMenu: TMenuItem
+      Caption = 'Pedidos'
+      object GestionarPedidos: TMenuItem
+        Caption = 'Gestionar pedidos'
+        OnClick = GestionarPedidosClick
+      end
+      object Mostrarpedidos1: TMenuItem
+        Caption = 'Mostrar pedidos'
+        OnClick = Mostrarpedidos1Click
+      end
+    end
+
+    object ProductosMenu: TMenuItem
+      Caption = 'Productos'
+      object GestionarProductos: TMenuItem
+        Caption = 'Gestionar productos'
+        OnClick = GestionarProductosClick
+      end
+      object MostrarProducto: TMenuItem
+        Caption = 'Mostrar productos'
+        OnClick = MostrarProductoClick
+      end
+    end
+  end
+end

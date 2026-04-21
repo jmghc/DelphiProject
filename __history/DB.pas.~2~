@@ -1,0 +1,59 @@
+unit DB;
+
+interface
+
+uses
+  System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Def,
+  FireDAC.Stan.Async, FireDAC.DApt, FireDAC.Phys,
+  FireDAC.Phys.MySQL, FireDAC.Phys.MySQLDef;
+
+type
+  TDB = class
+  private
+    FConnection: TFDConnection;
+
+  public
+    constructor Create;
+    destructor Destroy; override;
+
+    function GetConnection: TFDConnection;
+  end;
+
+implementation
+
+constructor TDB.Create;
+begin
+  FConnection := TFDConnection.Create(nil);
+
+  FConnection.Params.DriverID := 'MySQL';
+  FConnection.Params.Values['Server'] := 'localhost';
+  FConnection.Params.Values['Database'] := 'tienda_mascotas';
+  FConnection.Params.Values['User_Name'] := 'root';
+  FConnection.Params.Values['Password'] := '';
+  FConnection.Params.Values['Port'] := '3306';
+
+  FConnection.LoginPrompt := False;
+
+  try
+    FConnection.Connected := True;
+  except
+    on E: Exception do
+      raise Exception.Create('Error de conexión: ' + E.Message);
+  end;
+end;
+
+destructor TDB.Destroy;
+begin
+  if FConnection.Connected then
+    FConnection.Connected := False;
+
+  FConnection.Free;
+  inherited;
+end;
+
+function TDB.GetConnection: TFDConnection;
+begin
+  Result := FConnection;
+end;
+
+end.

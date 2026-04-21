@@ -1,0 +1,36 @@
+unit uPedido;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+type
+  TPedido = class
+  private
+    FId:Integer;
+    FClienteId:Integer;
+    FUsuarioId:Integer;
+    FFecha:TDateTime;
+    FEstado:string;
+    FTotal:Double;
+    FObservacion:string;
+  public
+    constructor Create(AId,AClienteId,AUsuarioId:Integer;AFecha:TDateTime;AEstado:string;ATotal:Double;AObservacion:string);
+
+  end;
+
+implementation
+
+constructor TPedido.Create(AId: Integer; AClienteId: Integer; AUsuarioId: Integer; AFecha: TDateTime; AEstado: string; ATotal: Double; AObservacion: string);
+begin
+    FId := AId;
+    FClienteId := AClienteId;
+    FUsuarioId := Integer;
+    FFecha := AFecha;
+    FEstado := AEstado;
+    FTotal := ATotal;
+    FObservacion := AObservacion;
+end;
+
+
+end.

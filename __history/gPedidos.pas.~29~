@@ -1,0 +1,95 @@
+unit gPedidos;
+
+interface
+
+uses
+  uPedido, uDB, FireDAC.Comp.Client, System.SysUtils;
+
+type
+  TPedidoServices = class
+  private
+    FDB: TDB;
+  public
+    constructor Create(ADB: TDB);
+
+    function InsertarPedido(APedido: TPedido): Boolean;
+    function InsertarDetallePedido(APedidoId, AProductoId, ACantidad: Integer; APrecio: Double): Boolean;
+    function EliminarPedido(AIdPedido: Integer): Boolean;
+  end;
+
+implementation
+
+constructor TPedidoServices.Create(ADB: TDB);
+begin
+  FDB := ADB;
+end;
+
+function TPedidoServices.InsertarPedido(APedido: TPedido): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Result := False;
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FDB.GetConnection;
+    Q.SQL.Text :=
+      'INSERT INTO pedidos (cliente_id, usuario_id, fecha, estado, total, observacion) ' +
+      'VALUES (:c,:u,:f,:e,:t,:o)';
+
+    Q.ParamByName('c').AsInteger := APedido.ClienteId;
+    Q.ParamByName('u').AsInteger := APedido.UsuarioId;
+    Q.ParamByName('f').AsDateTime := APedido.Fecha;
+    Q.ParamByName('e').AsString := APedido.Estado;
+    Q.ParamByName('t').AsFloat := APedido.Total;
+    Q.ParamByName('o').AsString := APedido.Observacion;
+
+    Q.ExecSQL;
+    Result := True;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TPedidoServices.InsertarDetallePedido(APedidoId, AProductoId, ACantidad: Integer; APrecio: Double): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Result := False;
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FDB.GetConnection;
+    Q.SQL.Text :=
+      'INSERT INTO detalle_pedido (pedido_id, producto_id, cantidad, precio_unitario, subtotal) ' +
+      'VALUES (:p,:pr,:c,:pu,:s)';
+
+    Q.ParamByName('p').AsInteger := APedidoId;
+    Q.ParamByName('pr').AsInteger := AProductoId;
+    Q.ParamByName('c').AsInteger := ACantidad;
+    Q.ParamByName('pu').AsFloat := APrecio;
+    Q.ParamByName('s').AsFloat := APrecio * ACantidad;
+
+    Q.ExecSQL;
+    Result := True;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TPedidoServices.EliminarPedido(AIdPedido: Integer): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Result := False;
+  Q := TFDQuery.Create(nil);
+  try
+    Q.Connection := FDB.GetConnection;
+    Q.SQL.Text := 'DELETE FROM pedidos WHERE id = :id';
+    Q.ParamByName('id').AsInteger := AIdPedido;
+    Q.ExecSQL;
+    Result := True;
+  finally
+    Q.Free;
+  end;
+end;
+
+end.

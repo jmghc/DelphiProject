@@ -1,0 +1,187 @@
+object Form1: TForm1
+  Left = 0
+  Top = 0
+  Caption = 'Tienda Mascotas — Login'
+  ClientHeight = 480
+  ClientWidth = 780
+  Color = clWhite
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -13
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  OnCreate = FormCreate
+  TextHeight = 16
+  Position = poScreenCenter
+
+
+  object panelIzquierdo: TPanel
+    Left = 0
+    Top = 0
+    Width = 340
+    Height = 480
+    Align = alLeft
+    BevelOuter = bvNone
+    Color = 1193242
+    TabOrder = 0
+
+    object lMarca: TLabel
+      Left = 32
+      Top = 120
+      Width = 260
+      Height = 28
+      Caption = 'Tienda Mascotas'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -20
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+
+    object lDescripcion: TLabel
+      Left = 32
+      Top = 158
+      Width = 260
+      Height = 48
+      Caption =
+        'Gestiona clientes, pedidos'#13#10 +
+        'y productos desde'#13#10 +
+        'un solo lugar.'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 7056044
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
+  end
+
+  object panelDerecho: TPanel
+    Left = 340
+    Top = 0
+    Width = 440
+    Height = 480
+    Align = alClient
+    BevelOuter = bvNone
+    Color = clWhite
+    TabOrder = 1
+
+    object lLogin: TLabel
+      Left = 40
+      Top = 80
+      Width = 200
+      Height = 24
+      Caption = 'Iniciar sesi'#243'n'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 1193242
+      Font.Height = -18
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+
+    object lSubLogin: TLabel
+      Left = 40
+      Top = 110
+      Width = 220
+      Height = 16
+      Caption = 'Introduce tus credenciales'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clGrayText
+      Font.Height = -11
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+
+    object lUsuario: TLabel
+      Left = 40
+      Top = 152
+      Width = 120
+      Height = 14
+      Caption = 'Nombre de usuario'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 3881787
+      Font.Height = -11
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+
+    object txtNombreUsuario: TEdit
+      Left = 40
+      Top = 170
+      Width = 350
+      Height = 32
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      TabOrder = 0
+    end
+
+    object lContrasena: TLabel
+      Left = 40
+      Top = 218
+      Width = 72
+      Height = 14
+      Caption = 'Contrase'#241'a'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = 3881787
+      Font.Height = -11
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+    end
+
+    object eContrasena: TEdit
+      Left = 40
+      Top = 236
+      Width = 350
+      Height = 32
+      PasswordChar = '*'
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      TabOrder = 1
+    end
+
+    object bEntrar: TButton
+      Left = 40
+      Top = 300
+      Width = 350
+      Height = 38
+      Caption = 'Entrar'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -13
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      TabOrder = 2
+      OnClick = bEntrarClick
+    end
+
+    object lSeparador: TLabel
+      Left = 40
+      Top = 358
+      Width = 350
+      Height = 14
+      Alignment = taCenter
+      Caption = '¿No tienes cuenta?'
+      Font.Color = clGrayText
+      Font.Height = -11
+      Font.Name = 'Segoe UI'
+      ParentFont = False
+    end
+
+    object bRegistro: TButton
+      Left = 130
+      Top = 378
+      Width = 170
+      Height = 32
+      Caption = 'Crear cuenta nueva'
+      Font.Height = -11
+      Font.Name = 'Segoe UI'
+      TabOrder = 3
+      OnClick = bRegistroClick
+    end
+  end
+end

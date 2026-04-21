@@ -1,0 +1,180 @@
+﻿unit frmGestionarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.StdCtrls, gClientes, uCliente, uDB;
+
+type
+  TFormGestionarCliente = class(TForm)
+    lNombreCliente: TLabel;
+    lTelefono: TLabel;
+    lEmail: TLabel;
+    lEspecieId: TLabel;
+    txtEspecieId: TEdit;
+    txtEmailCliente: TEdit;
+    txtTelefonoCliente: TEdit;
+    txtNombreCliente: TEdit;
+    bEnviarCliente: TButton;
+    bModificar: TButton;
+    bEliminar: TButton;
+    cbActivo: TCheckBox;
+
+    procedure bEnviarClienteClick(Sender: TObject);
+    procedure bModificarClick(Sender: TObject);
+    procedure bEliminarClick(Sender: TObject);
+  private
+  public
+  end;
+
+var
+  FormGestionarCliente: TFormGestionarCliente;
+
+implementation
+
+{$R *.dfm}
+
+// =========================
+// INSERTAR
+// =========================
+procedure TFormGestionarCliente.bEnviarClienteClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+  ClienteService: TClienteService;
+  DB: TDB;
+begin
+  NuevoCliente   := TCliente.Create;
+  DB             := TDB.Create;
+  ClienteService := TClienteService.Create(DB);
+  try
+    NuevoCliente.Nombre    := Trim(txtNombreCliente.Text);
+    NuevoCliente.Telefono  := Trim(txtTelefonoCliente.Text);
+    NuevoCliente.Email     := Trim(txtEmailCliente.Text);
+    NuevoCliente.Activo    := Integer(cbActivo.Checked);
+
+    if NuevoCliente.Nombre = '' then
+    begin
+      ShowMessage('El nombre es obligatorio');
+      Exit;
+    end;
+
+    try
+      if ClienteService.InsertarCliente(NuevoCliente) then
+      begin
+        ShowMessage('Cliente agregado correctamente');
+        Close;
+      end
+      else
+        ShowMessage('No se pudo agregar el cliente');
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    NuevoCliente.Free;
+    ClienteService.Free;
+    DB.Free;
+  end;
+end;
+
+// =========================
+// MODIFICAR
+// =========================
+procedure TFormGestionarCliente.bModificarClick(Sender: TObject);
+var
+  NuevoCliente: TCliente;
+  ClienteService: TClienteService;
+  DB: TDB;
+  sId: string;
+  nId: Integer;
+  nEspecie: Integer;
+begin
+  // Pedir ID
+  sId := '';
+  if not InputQuery('Modificar Cliente', 'Introduce el ID del cliente:', sId) then
+    Exit;
+
+  if not TryStrToInt(Trim(sId), nId) then
+  begin
+    ShowMessage('El ID debe ser un número válido.');
+    Exit;
+  end;
+
+  DB             := TDB.Create;
+  ClienteService := TClienteService.Create(DB);
+  NuevoCliente   := TCliente.Create;
+  try
+    try
+      NuevoCliente.Id       := nId;
+      NuevoCliente.Nombre   := Trim(txtNombreCliente.Text);
+      NuevoCliente.Telefono := Trim(txtTelefonoCliente.Text);
+      NuevoCliente.Email    := Trim(txtEmailCliente.Text);
+      NuevoCliente.Activo   := Integer(cbActivo.Checked);
+
+      if ClienteService.ModificarCliente(NuevoCliente) then
+        ShowMessage('Cliente modificado correctamente.')
+      else
+        ShowMessage('No se encontró el cliente con ese ID.');
+
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    NuevoCliente.Free;
+    ClienteService.Free;
+    DB.Free;
+  end;
+end;
+
+// =========================
+// ELIMINAR
+// =========================
+procedure TFormGestionarCliente.bEliminarClick(Sender: TObject);
+var
+  ClienteService: TClienteService;
+  DB: TDB;
+  sId: string;
+  nId: Integer;
+begin
+  // Pedir ID
+  sId := '';
+  if not InputQuery('Eliminar Cliente', 'Introduce el ID del cliente:', sId) then
+    Exit;
+
+  if not TryStrToInt(Trim(sId), nId) then
+  begin
+    ShowMessage('El ID debe ser un número válido.');
+    Exit;
+  end;
+
+  // Confirmación
+  if MessageDlg('¿Seguro que deseas eliminar este cliente?',
+                mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+
+  DB             := TDB.Create;
+  ClienteService := TClienteService.Create(DB);
+  try
+    try
+      if ClienteService.EliminarCliente(nId) then
+        ShowMessage('Cliente eliminado correctamente.')
+      else
+        ShowMessage('No se encontró el cliente con ese ID.');
+
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    ClienteService.Free;
+    DB.Free;
+  end;
+end;
+
+end.

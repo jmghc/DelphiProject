@@ -1,0 +1,27 @@
+program GestionTiendaMascotas;
+
+uses
+  Vcl.Forms,
+  frmLogin in 'frmLogin.pas' {Form1},
+  uUsuario in 'uUsuario.pas',
+  uProducto in 'uProducto.pas',
+  uPedido in 'uPedido.pas',
+  uDB in 'uDB.pas',
+  uCliente in 'uCliente.pas',
+  gUsuario in 'gUsuario.pas',
+  frmRegistro in 'frmRegistro.pas' {Form2},
+  frmPrincipal in 'frmPrincipal.pas' {Form3},
+  gClientes in 'gClientes.pas',
+  frmAgregarCliente in 'frmAgregarCliente.pas' {FormAgregarCliente};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm2, Form2);
+  Application.CreateForm(TForm3, Form3);
+  Application.CreateForm(TFormAgregarCliente, FormAgregarCliente);
+  Application.Run;
+end.

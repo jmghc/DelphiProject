@@ -1,0 +1,106 @@
+﻿unit frmMostrarCliente;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.ExtCtrls, uDB, Vcl.Grids, FireDAC.Comp.Client, Vcl.StdCtrls;
+
+type
+  TFormMostrarClientes = class(TForm)
+    gridClientes: TStringGrid;
+    cmbFiltro: TComboBox;
+    bBuscar: TButton;
+    bMostrarTodos: TButton;
+    txtBuscar: TEdit;
+    procedure FormCreate(Sender: TObject);
+  private
+    procedure CargarClientes(ASQL:String);
+  public
+  end;
+
+var
+  FormMostrarClientes: TFormMostrarClientes;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormMostrarClientes.FormCreate(Sender: TObject);
+begin
+
+  cmbFiltro.Items.Clear;
+  cmbFiltro.Items.Add('Nombre');
+  cmbFiltro.Items.Add('Email');
+  cmbFiltro.Items.Add('Telefono');
+  cmbFiltro.Items.Add('Solo activos');
+  cmbFiltro.Items.Add('Solo inactivos');
+  cmbFiltro.ItemIndex := 0;
+
+
+  CargarClientes('SELECT * FROM clientes ORDER BY id');
+end;
+
+procedure TFormMostrarClientes.CargarClientes;
+var
+  DB: TDB;
+  Query: TFDQuery;
+  i: Integer;
+begin
+  DB := TDB.Create;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := DB.GetConnection;
+    Query.SQL.Text :=
+      'SELECT id, nombre, telefono, email, especie_id, activo, fecha_registro ' +
+      'FROM clientes ORDER BY id';
+    Query.Open;
+
+    gridClientes.RowCount := 2;
+    gridClientes.ColCount := 7;
+    gridClientes.FixedRows := 1;
+    gridClientes.Cells[0, 0] := 'ID';
+    gridClientes.Cells[1, 0] := 'Nombre';
+    gridClientes.Cells[2, 0] := 'Teléfono';
+    gridClientes.Cells[3, 0] := 'Email';
+    gridClientes.Cells[4, 0] := 'Especie ID';
+    gridClientes.Cells[5, 0] := 'Activo';
+    gridClientes.Cells[6, 0] := 'Fecha Registro';
+
+    gridClientes.ColWidths[0] := 40;
+    gridClientes.ColWidths[1] := 150;
+    gridClientes.ColWidths[2] := 100;
+    gridClientes.ColWidths[3] := 180;
+    gridClientes.ColWidths[4] := 80;
+    gridClientes.ColWidths[5] := 60;
+    gridClientes.ColWidths[6] := 150;
+
+    i := 1;
+    while not Query.Eof do
+    begin
+      gridClientes.RowCount := i + 1;
+      gridClientes.Cells[0, i] := Query.FieldByName('id').AsString;
+      gridClientes.Cells[1, i] := Query.FieldByName('nombre').AsString;
+      gridClientes.Cells[2, i] := Query.FieldByName('telefono').AsString;
+      gridClientes.Cells[3, i] := Query.FieldByName('email').AsString;
+      gridClientes.Cells[4, i] := Query.FieldByName('especie_id').AsString;
+      if Query.FieldByName('activo').AsInteger = 1 then
+        gridClientes.Cells[5, i] := 'Sí'
+      else
+        gridClientes.Cells[5, i] := 'No';
+      gridClientes.Cells[6, i] := Query.FieldByName('fecha_registro').AsString;
+      Query.Next;
+      Inc(i);
+    end;
+
+    if i = 1 then
+      ShowMessage('No hay clientes registrados.');
+
+  finally
+    Query.Free;
+    DB.Free;
+  end;
+end;
+
+end.

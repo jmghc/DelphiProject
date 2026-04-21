@@ -1,0 +1,41 @@
+program GestionTiendaMascotas;
+
+uses
+  Vcl.Forms,
+  frmLogin in 'frmLogin.pas' {Form1},
+  uUsuario in 'uUsuario.pas',
+  uProducto in 'uProducto.pas',
+  uPedido in 'uPedido.pas',
+  uDB in 'uDB.pas',
+  uCliente in 'uCliente.pas',
+  gUsuario in 'gUsuario.pas',
+  frmRegistro in 'frmRegistro.pas' {Form2},
+  frmPrincipal in 'frmPrincipal.pas' {Form3},
+  gClientes in 'gClientes.pas',
+  frmAgregarCliente in 'frmAgregarCliente.pas' {FormAgregarCliente},
+  frmModificarCliente in 'frmModificarCliente.pas' {FormModificarCliente},
+  frmBorrarCliente in 'frmBorrarCliente.pas' {FormBorrarCliente},
+  frmMostrarCliente in 'frmMostrarCliente.pas' {FormMostrarClientes},
+  frmMostrarProductos in 'frmMostrarProductos.pas' {Form4},
+  frmGestionarProductos in 'frmGestionarProductos.pas' {FormGestionarProductos},
+  frmMostrarPedidos in 'frmMostrarPedidos.pas' {Form6},
+  frmGestionarPedidos in 'frmGestionarPedidos.pas' {Form7};
+
+{$R *.res}
+
+begin
+  Application.Initialize;
+  Application.MainFormOnTaskbar := True;
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm2, Form2);
+  Application.CreateForm(TForm3, Form3);
+  Application.CreateForm(TFormAgregarCliente, FormAgregarCliente);
+  Application.CreateForm(TFormModificarCliente, FormModificarCliente);
+  Application.CreateForm(TFormBorrarCliente, FormBorrarCliente);
+  Application.CreateForm(TFormMostrarClientes, FormMostrarClientes);
+  Application.CreateForm(TForm4, Form4);
+  Application.CreateForm(TFormGestionarProductos, FormGestionarProductos);
+  Application.CreateForm(TForm6, Form6);
+  Application.CreateForm(TForm7, Form7);
+  Application.Run;
+end.

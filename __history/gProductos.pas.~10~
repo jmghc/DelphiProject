@@ -1,0 +1,296 @@
+﻿unit gProductos;
+
+interface
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  FireDAC.Comp.Client,
+  uProducto,
+  uDB;
+
+type
+  TProductoService = class
+  private
+    FDB: TDB;
+    function GetConnection: TFDConnection;
+  public
+    constructor Create(ADB: TDB);
+    destructor Destroy; override;
+
+    function Insertar(ANombre, ADescripcion: string;
+                      ACategoriaId, AEspecieId: Integer;
+                      APrecio: Double;
+                      AStock, AStockMinimo: Integer): Boolean;
+
+    function Modificar(AId: Integer;
+                       ANombre, ADescripcion: string;
+                       ACategoriaId, AEspecieId: Integer;
+                       APrecio: Double;
+                       AStock, AStockMinimo: Integer): Boolean;
+
+    function Eliminar(AId: Integer): Boolean;
+
+    function ObtenerTodos: TObjectList<TProducto>;
+    function ObtenerPorId(AId: Integer): TProducto;
+    function BuscarPorNombre(ANombre: string): TObjectList<TProducto>;
+
+    function ExisteNombre(ANombre: string; AIdExcluir: Integer = -1): Boolean;
+    function TieneStockBajo: Boolean;
+  end;
+
+implementation
+
+// ── Todo el implementation usa TProductoService ──────────────────────────────
+
+constructor TProductoService.Create(ADB: TDB);
+begin
+  FDB := ADB;  // usa el DB que le pasa el formulario, no crea uno propio
+end;
+
+destructor TProductoService.Destroy;
+begin
+  // NO liberar FDB aquí; lo libera quien lo creó (el formulario)
+  inherited;
+end;
+
+function TProductoService.GetConnection: TFDConnection;
+begin
+  Result := FDB.GetConnection;
+end;
+
+function TProductoService.Insertar(ANombre, ADescripcion: string;
+                                    ACategoriaId, AEspecieId: Integer;
+                                    APrecio: Double;
+                                    AStock, AStockMinimo: Integer): Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'INSERT INTO Productos ' +
+      '(nombre, descripcion, categoriaId, especieId, precio, stock, stockMinimo, activo, fechaRegistro) ' +
+      'VALUES (:nombre, :descripcion, :categoriaId, :especieId, :precio, :stock, :stockMinimo, 1, :fechaRegistro)';
+
+    Query.ParamByName('nombre').AsString          := Trim(ANombre);
+    Query.ParamByName('descripcion').AsString     := Trim(ADescripcion);
+    Query.ParamByName('categoriaId').AsInteger    := ACategoriaId;
+    Query.ParamByName('especieId').AsInteger      := AEspecieId;
+    Query.ParamByName('precio').AsFloat           := APrecio;
+    Query.ParamByName('stock').AsInteger          := AStock;
+    Query.ParamByName('stockMinimo').AsInteger    := AStockMinimo;
+    Query.ParamByName('fechaRegistro').AsDateTime := Now;
+
+    Query.ExecSQL;
+    Result := True;
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.Modificar(AId: Integer;
+                                     ANombre, ADescripcion: string;
+                                     ACategoriaId, AEspecieId: Integer;
+                                     APrecio: Double;
+                                     AStock, AStockMinimo: Integer): Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'UPDATE Productos SET '          +
+      '  nombre      = :nombre, '      +
+      '  descripcion = :descripcion, ' +
+      '  categoriaId = :categoriaId, ' +
+      '  especieId   = :especieId, '   +
+      '  precio      = :precio, '      +
+      '  stock       = :stock, '       +
+      '  stockMinimo = :stockMinimo '  +
+      'WHERE id = :id AND activo = 1';
+
+    Query.ParamByName('nombre').AsString       := Trim(ANombre);
+    Query.ParamByName('descripcion').AsString  := Trim(ADescripcion);
+    Query.ParamByName('categoriaId').AsInteger := ACategoriaId;
+    Query.ParamByName('especieId').AsInteger   := AEspecieId;
+    Query.ParamByName('precio').AsFloat        := APrecio;
+    Query.ParamByName('stock').AsInteger       := AStock;
+    Query.ParamByName('stockMinimo').AsInteger := AStockMinimo;
+    Query.ParamByName('id').AsInteger          := AId;
+
+    Query.ExecSQL;
+    Result := Query.RowsAffected > 0;
+
+    if not Result then
+      raise Exception.Create('No se encontró el producto con ID ' + AId.ToString);
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.Eliminar(AId: Integer): Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'UPDATE Productos SET activo = 0 WHERE id = :id AND activo = 1';
+    Query.ParamByName('id').AsInteger := AId;
+    Query.ExecSQL;
+
+    Result := Query.RowsAffected > 0;
+    if not Result then
+      raise Exception.Create('No se encontró el producto con ID ' + AId.ToString);
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.ObtenerTodos: TObjectList<TProducto>;
+var
+  Query: TFDQuery;
+begin
+  Result := TObjectList<TProducto>.Create(True);
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'SELECT id, nombre, descripcion, categoriaId, especieId, ' +
+      '       precio, stock, stockMinimo, activo, fechaRegistro ' +
+      'FROM Productos WHERE activo = 1 ORDER BY nombre';
+    Query.Open;
+    while not Query.Eof do
+    begin
+      Result.Add(TProducto.Create(
+        Query.FieldByName('id').AsInteger,
+        Query.FieldByName('nombre').AsString,
+        Query.FieldByName('descripcion').AsString,
+        Query.FieldByName('categoriaId').AsInteger,
+        Query.FieldByName('especieId').AsInteger,
+        Query.FieldByName('precio').AsFloat,
+        Query.FieldByName('stock').AsInteger,
+        Query.FieldByName('stockMinimo').AsInteger,
+        Query.FieldByName('activo').AsInteger,
+        Query.FieldByName('fechaRegistro').AsDateTime
+      ));
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.ObtenerPorId(AId: Integer): TProducto;
+var
+  Query: TFDQuery;
+begin
+  Result := nil;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'SELECT id, nombre, descripcion, categoriaId, especieId, ' +
+      '       precio, stock, stockMinimo, activo, fechaRegistro ' +
+      'FROM Productos WHERE id = :id AND activo = 1';
+    Query.ParamByName('id').AsInteger := AId;
+    Query.Open;
+    if not Query.IsEmpty then
+      Result := TProducto.Create(
+        Query.FieldByName('id').AsInteger,
+        Query.FieldByName('nombre').AsString,
+        Query.FieldByName('descripcion').AsString,
+        Query.FieldByName('categoriaId').AsInteger,
+        Query.FieldByName('especieId').AsInteger,
+        Query.FieldByName('precio').AsFloat,
+        Query.FieldByName('stock').AsInteger,
+        Query.FieldByName('stockMinimo').AsInteger,
+        Query.FieldByName('activo').AsInteger,
+        Query.FieldByName('fechaRegistro').AsDateTime
+      );
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.BuscarPorNombre(ANombre: string): TObjectList<TProducto>;
+var
+  Query: TFDQuery;
+begin
+  Result := TObjectList<TProducto>.Create(True);
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'SELECT id, nombre, descripcion, categoriaId, especieId, ' +
+      '       precio, stock, stockMinimo, activo, fechaRegistro ' +
+      'FROM Productos WHERE nombre LIKE :nombre AND activo = 1 ORDER BY nombre';
+    Query.ParamByName('nombre').AsString := '%' + Trim(ANombre) + '%';
+    Query.Open;
+    while not Query.Eof do
+    begin
+      Result.Add(TProducto.Create(
+        Query.FieldByName('id').AsInteger,
+        Query.FieldByName('nombre').AsString,
+        Query.FieldByName('descripcion').AsString,
+        Query.FieldByName('categoriaId').AsInteger,
+        Query.FieldByName('especieId').AsInteger,
+        Query.FieldByName('precio').AsFloat,
+        Query.FieldByName('stock').AsInteger,
+        Query.FieldByName('stockMinimo').AsInteger,
+        Query.FieldByName('activo').AsInteger,
+        Query.FieldByName('fechaRegistro').AsDateTime
+      ));
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.ExisteNombre(ANombre: string; AIdExcluir: Integer): Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'SELECT COUNT(*) AS total FROM Productos ' +
+      'WHERE LOWER(nombre) = LOWER(:nombre) AND activo = 1 AND id <> :idExcluir';
+    Query.ParamByName('nombre').AsString     := Trim(ANombre);
+    Query.ParamByName('idExcluir').AsInteger := AIdExcluir;
+    Query.Open;
+    Result := Query.FieldByName('total').AsInteger > 0;
+  finally
+    Query.Free;
+  end;
+end;
+
+function TProductoService.TieneStockBajo: Boolean;
+var
+  Query: TFDQuery;
+begin
+  Result := False;
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := GetConnection;
+    Query.SQL.Text :=
+      'SELECT COUNT(*) AS total FROM Productos ' +
+      'WHERE stock <= stockMinimo AND activo = 1';
+    Query.Open;
+    Result := Query.FieldByName('total').AsInteger > 0;
+  finally
+    Query.Free;
+  end;
+end;
+
+end.

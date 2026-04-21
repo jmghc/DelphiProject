@@ -1,0 +1,35 @@
+unit uUsuario;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+
+type
+  TUsuario = class
+  private
+    Fid: Integer;
+    FNombre:string;
+    FNombreUsuario:string;
+    FContrasena:string;
+    FRol:string;
+
+  public
+    constructor Create(AId:Integer; ANombre,ANombreUsuario,AContrasena,ARol:string);
+
+  end;
+implementation
+
+//Constructor de la clase Usuario
+constructor TUsuario.Create(AId: Integer; ANombre: string; ANombreUsuario: string; AContrasena: string; ARol: string);
+begin
+  FId             :=  AId;
+  FNombre         :=  ANombre;
+  FNombreUsuario  :=  ANombreUsuario;
+  FContrasena     :=  AContrasena;
+  FRol            :=  ARol;
+end;
+
+//Método para registar a un nuevo usuario
+
+end.

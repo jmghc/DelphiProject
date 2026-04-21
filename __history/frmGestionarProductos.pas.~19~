@@ -1,0 +1,197 @@
+﻿unit frmGestionarProductos;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.StdCtrls,
+  gProductos,
+  uProducto,
+  uDB,
+  FireDAC.Comp.Client;
+
+type
+  TFormGestionarProductos = class(TForm)
+    lNombreProducto: TLabel;
+    lDescripcionProducto: TLabel;
+    lPrecio: TLabel;
+    txtNombreProducto: TEdit;
+    txtDescripcionProducto: TEdit;
+    txtPrecioProducto: TEdit;
+    lStock: TLabel;
+    txtStockProducto: TEdit;
+    bInsertarProducto: TButton;
+    bModificarProducto: TButton;
+    bEliminar: TButton;
+    lTituloGestionarProductos: TLabel;
+    lStockMinimo: TLabel;
+    txtStockMinimo: TEdit;
+    lCategoriaProducto: TLabel;
+    cmbCategoriaProducto: TComboBox;
+    lEspecie: TLabel;
+    cmbEspecie: TComboBox;
+
+    procedure FormCreate(Sender: TObject);
+    procedure bInsertarProductoClick(Sender: TObject);
+
+  private
+    procedure CargarCategorias;
+    procedure CargarEspecies;
+  public
+  end;
+
+var
+  FormGestionarProductos: TFormGestionarProductos;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormGestionarProductos.CargarCategorias;
+var
+  DB: TDB;
+  Query: TFDQuery;
+begin
+  DB := TDB.Create;
+  try
+    Query := DB.EjecutarConsulta('SELECT id, nombre FROM categorias');
+
+    cmbCategoriaProducto.Items.Clear;
+
+    while not Query.Eof do
+    begin
+      cmbCategoriaProducto.Items.AddObject(
+        Query.FieldByName('nombre').AsString,
+        TObject(Query.FieldByName('id').AsInteger)
+      );
+      Query.Next;
+    end;
+
+  finally
+    DB.Free;
+  end;
+end;
+
+procedure TFormGestionarProductos.CargarEspecies;
+var
+  DB: TDB;
+  Query: TFDQuery;
+begin
+  DB := TDB.Create;
+  try
+    Query := DB.EjecutarConsulta('SELECT id, nombre FROM especies');
+
+    cmbEspecie.Items.Clear;
+
+    while not Query.Eof do
+    begin
+      cmbEspecie.Items.AddObject(
+        Query.FieldByName('nombre').AsString,
+        TObject(Query.FieldByName('id').AsInteger)
+      );
+      Query.Next;
+    end;
+
+  finally
+    DB.Free;
+  end;
+end;
+
+procedure TFormGestionarProductos.FormCreate(Sender: TObject);
+begin
+  CargarCategorias;
+  CargarEspecies;
+end;
+procedure TFormGestionarProductos.bInsertarProductoClick(Sender: TObject);
+var
+  NuevoProducto   : TProducto;
+  ProductoService : TProductoService;
+  DB              : TDB;
+  CategoriaID     : Integer;
+  EspecieID       : Integer;
+begin
+  // Validaciones
+  if Trim(txtNombreProducto.Text) = '' then
+  begin
+    ShowMessage('El nombre del producto es obligatorio.');
+    Exit;
+  end;
+
+  if StrToFloatDef(txtPrecioProducto.Text, 0) <= 0 then
+  begin
+    ShowMessage('El precio debe ser mayor a 0.');
+    Exit;
+  end;
+
+  if cmbCategoriaProducto.ItemIndex < 0 then
+  begin
+    ShowMessage('Debe seleccionar una categoría.');
+    Exit;
+  end;
+
+  if cmbEspecie.ItemIndex < 0 then
+  begin
+    ShowMessage('Debe seleccionar una especie.');
+    Exit;
+  end;
+
+  // Obtener IDs reales
+  CategoriaID := Integer(
+    cmbCategoriaProducto.Items.Objects[cmbCategoriaProducto.ItemIndex]
+  );
+
+  EspecieID := Integer(
+    cmbEspecie.Items.Objects[cmbEspecie.ItemIndex]
+  );
+
+  NuevoProducto   := nil;
+  ProductoService := nil;
+  DB              := nil;
+
+  try
+    NuevoProducto := TProducto.Create(
+      0,
+      Trim(txtNombreProducto.Text),
+      Trim(txtDescripcionProducto.Text),
+      CategoriaID,
+      EspecieID,
+      StrToFloatDef(txtPrecioProducto.Text, 0),
+      StrToIntDef(txtStockProducto.Text, 0),
+      StrToIntDef(txtStockMinimo.Text, 0),
+      1,
+      Now
+    );
+
+    DB := TDB.Create;
+    ProductoService := TProductoService.Create(DB);
+
+    try
+      if ProductoService.Insertar(
+        NuevoProducto.Nombre,
+        NuevoProducto.Descripcion,
+        NuevoProducto.CategoriaId,
+        NuevoProducto.EspecieId,
+        NuevoProducto.Precio,
+        NuevoProducto.Stock,
+        NuevoProducto.StockMinimo
+      ) then
+      begin
+        ShowMessage('Producto agregado correctamente.');
+        Close;
+      end
+      else
+        ShowMessage('No se pudo agregar el producto.');
+    except
+      on E: Exception do
+        ShowMessage('Error: ' + E.Message);
+    end;
+
+  finally
+    NuevoProducto.Free;
+    ProductoService.Free;
+    DB.Free;
+  end;
+end;
+
+end.

@@ -1,0 +1,50 @@
+object Form3: TForm3
+  Left = 0
+  Top = 0
+  Caption = 'Form3'
+  ClientHeight = 633
+  ClientWidth = 1109
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Menu = MainMenu1
+  TextHeight = 15
+  object MainMenu1: TMainMenu
+    object AadirCliente1: TMenuItem
+      Caption = 'Clientes'
+      object Aadircliente2: TMenuItem
+        Caption = 'A'#241'adir cliente'
+      end
+      object Aadircliente3: TMenuItem
+        Caption = 'Modificar datos'
+      end
+      object Borrardatos1: TMenuItem
+        Caption = 'Borrar datos'
+      end
+    end
+    object Clientes1: TMenuItem
+      Caption = 'Pedidos'
+      object Crearpedido1: TMenuItem
+        Caption = 'Crear pedido'
+      end
+      object Crearpedido2: TMenuItem
+        Caption = 'Modificar pedido'
+      end
+      object Borrarpedido1: TMenuItem
+        Caption = 'Borrar pedido'
+      end
+    end
+    object Productos1: TMenuItem
+      Caption = 'Productos'
+      object Crearproductos1: TMenuItem
+        Caption = 'Crear productos'
+      end
+      object Crearproductos2: TMenuItem
+        Caption = 'Borrar producto'
+      end
+    end
+  end
+end

@@ -1,0 +1,25 @@
+unit uUsuario;
+
+interface
+uses
+  System.Generics.Collections,
+  System.SysUtils;
+
+type
+  TUsuario = class
+  private
+    Fid: Integer;
+    FNombre:string;
+    FNombreUsuario:string;
+    FContrasena:string;
+    FRol:string;
+
+  public
+    constructor Create(AId:Integer; ANombre,ANombreUsuario,AContrasena,ARol:string);
+
+  end;
+implementation
+
+
+
+end.
